@@ -106,6 +106,14 @@ class TestLexicalRelevance:
         assert {"你好", "世界"} <= set(tokenize("你好 世界"))
         assert lexical_relevance("数据库升级", "Python数据库迁移") > 0
 
+    def test_unicode_words_without_jieba(self, monkeypatch):
+        from deerflow.agents.memory.backends.deermem.deermem.core import relevance
+
+        monkeypatch.setattr(relevance, "_jieba_available", False)
+        assert tokenize("café Москва ελληνικά") == ["café", "москва", "ελληνικά"]
+        assert lexical_relevance("café", "Prefers café over tea") > 0
+        assert lexical_relevance("москва", "Lives in Москва") > 0
+
     @pytest.mark.parametrize("confidence", [None, "invalid", float("nan"), float("inf")])
     def test_invalid_confidence_does_not_outrank_low_confidence(self, confidence):
         invalid = _make_fact("unrelated first", confidence=confidence)
