@@ -97,6 +97,13 @@ def test_next_run_at_for_cron_skips_duplicate_fixed_hour_run_on_dst_fallback():
     ny_second = next_run_at("cron", {"cron": "30 1 * * *"}, "America/New_York", now=ny_first)
     assert ny_second == datetime(2026, 11, 2, 6, 30, tzinfo=UTC)  # 01:30 EST (-05:00) next day
 
+    # A stepped range can still select a single hour. It must retain the same
+    # once-per-day behavior as the equivalent literal hour.
+    stepped_first = next_run_at("cron", {"cron": "30 1-2/2 * * *"}, "America/New_York", now=ny_now)
+    assert stepped_first == datetime(2026, 11, 1, 5, 30, tzinfo=UTC)
+    stepped_second = next_run_at("cron", {"cron": "30 1-2/2 * * *"}, "America/New_York", now=stepped_first)
+    assert stepped_second == datetime(2026, 11, 2, 6, 30, tzinfo=UTC)
+
     # Australia/Sydney fall-back (Southern Hemisphere): 2027-04-04 03:00 AEDT (+11:00) turns back to 02:00 AEST (+10:00).
     # 02:30 is ambiguous and occurs twice.
     syd_now = datetime(2027, 4, 3, 12, 0, tzinfo=UTC)
